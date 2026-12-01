@@ -50,7 +50,7 @@ Each annotation is a 1-5 score plus a written cultural explanation.
 
 `users`, `posts`, `annotations`, `reactions`, `notifications`
 
-See [`docs/mvp-spec.md`](docs/mvp-spec.md) for the full schema and user flows.
+See [`docs/mvp-spec.html`](docs/mvp-spec.html) for the full schema and user flows.
 
 ## Roadmap
 
@@ -69,7 +69,7 @@ Structured, human-labeled emotional-tone data across languages is scarce. Advena
 
 ## Author
 
-Built solo by Akki, a data engineer who moved from India to Canada.
+Built solo by Sai Akhilesh, a data engineer who moved from India to Canada.
 
 ## License
 

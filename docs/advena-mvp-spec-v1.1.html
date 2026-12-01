@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advena — MVP Specification</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+
+  :root {
+    --ink: #0f1923;
+    --ink2: #2e3d4f;
+    --dim: #6b7c8f;
+    --rule: #dde4ed;
+    --accent: #1a56db;
+    --accent2: #7c3aed;
+    --accent3: #059669;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface2: #f1f5f9;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Lora', serif; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.75; }
+
+  .cover {
+    background: var(--ink);
+    color: #fff;
+    padding: 72px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+  .cover-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 9px; height: 9px; border-radius: 50%; background: #60a5fa; }
+  .cover-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 4rem; line-height: 0.95; letter-spacing: -0.03em; }
+  .cover-title .sub { display: block; font-size: 1.3rem; font-weight: 400; font-family: 'Lora', serif; font-style: italic; color: rgba(255,255,255,0.5); margin-top: 14px; letter-spacing: 0; }
+  .cover-meta { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: rgba(255,255,255,0.35); letter-spacing: 0.1em; line-height: 2.2; }
+  .cover-meta strong { color: rgba(255,255,255,0.65); text-transform: uppercase; }
+
+  .doc { max-width: 860px; margin: 0 auto; padding: 72px 48px; }
+
+  .toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 36px 40px; margin-bottom: 64px; }
+  .toc-title { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); margin-bottom: 20px; }
+  .toc-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 32px; }
+  .toc-item { display: flex; align-items: baseline; gap: 10px; padding: 5px 0; border-bottom: 1px dotted var(--rule); font-size: 0.87rem; color: var(--ink2); }
+  .toc-num { font-family: 'DM Mono', monospace; font-size: 0.63rem; color: var(--accent); flex-shrink: 0; }
+
+  .section { margin-bottom: 64px; }
+  .section-header { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 2px solid var(--rule); }
+  .section-num { font-family: 'DM Mono', monospace; font-size: 0.63rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; padding: 5px 9px; flex-shrink: 0; margin-top: 5px; }
+
+  h2 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.8rem; letter-spacing: -0.02em; line-height: 1.1; }
+  h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--ink); margin: 24px 0 10px; }
+  h4 { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--dim); margin: 18px 0 8px; }
+  p { color: var(--ink2); margin-bottom: 12px; line-height: 1.8; }
+
+  .callout { border-radius: 10px; padding: 18px 22px; margin: 20px 0; display: flex; gap: 14px; align-items: flex-start; }
+  .callout-icon { font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+  .callout-body { flex: 1; }
+  .callout-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.83rem; margin-bottom: 3px; }
+  .callout-text { font-size: 0.86rem; line-height: 1.65; margin: 0; }
+  .callout.blue { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .callout.blue .callout-title { color: #1e40af; }
+  .callout.blue .callout-text { color: #1e3a8a; }
+  .callout.green { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .callout.green .callout-title { color: #166534; }
+  .callout.green .callout-text { color: #14532d; }
+  .callout.amber { background: #fffbeb; border: 1px solid #fde68a; }
+  .callout.amber .callout-title { color: #92400e; }
+  .callout.amber .callout-text { color: #78350f; }
+
+  .feature-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.87rem; }
+  .feature-table th { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); text-align: left; padding: 9px 13px; background: var(--surface2); border-bottom: 2px solid var(--rule); }
+  .feature-table td { padding: 11px 13px; border-bottom: 1px solid var(--rule); color: var(--ink2); vertical-align: top; line-height: 1.5; }
+  .feature-table tr:last-child td { border-bottom: none; }
+  .feature-table tr:hover td { background: var(--surface2); }
+
+  .badge { display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 3px; white-space: nowrap; }
+  .badge-in { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+  .badge-out { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .badge-later { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
+  .schema-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-family: 'DM Mono', monospace; font-size: 0.78rem; }
+  .schema-table th { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; text-align: left; padding: 8px 12px; background: var(--ink); color: rgba(255,255,255,0.5); border-bottom: 2px solid #1e293b; }
+  .schema-table td { padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.5; }
+  .schema-table tr:last-child td { border-bottom: none; }
+  .schema-table .col-name { color: #1a56db; font-weight: 600; }
+  .schema-table .col-type { color: #7c3aed; }
+  .schema-table .col-notes { color: var(--dim); font-size: 0.72rem; }
+  .schema-table .col-pk { color: #059669; font-weight: 600; }
+
+  .schema-block { margin-bottom: 32px; }
+  .schema-label { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; color: var(--ink); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+  .schema-label-tag { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; padding: 2px 8px; border-radius: 3px; background: #f5f3ff; color: #7c3aed; border: 1px solid #ddd6fe; }
+
+  .flow { display: flex; flex-direction: column; gap: 0; margin: 20px 0; position: relative; }
+  .flow::before { content: ''; position: absolute; left: 19px; top: 40px; bottom: 40px; width: 2px; background: linear-gradient(to bottom, #bfdbfe, #ddd6fe); }
+  .flow-step { display: flex; gap: 20px; align-items: flex-start; padding: 8px 0; position: relative; z-index: 1; }
+  .flow-dot { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 0.7rem; font-weight: 600; flex-shrink: 0; border: 2px solid currentColor; background: var(--bg); }
+  .flow-body { background: var(--surface); border: 1px solid var(--rule); border-radius: 9px; padding: 16px 20px; flex: 1; margin-bottom: 8px; }
+  .flow-screen { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 5px; }
+  .flow-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.92rem; color: var(--ink); margin-bottom: 6px; }
+  .flow-desc { font-size: 0.84rem; color: var(--ink2); line-height: 1.6; margin: 0; }
+  .flow-fields { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .flow-field { font-family: 'DM Mono', monospace; font-size: 0.65rem; padding: 3px 9px; border-radius: 4px; background: var(--surface2); border: 1px solid var(--rule); color: var(--ink2); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  .col-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 9px; padding: 20px 22px; }
+  .col-card-label { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; }
+  .col-card h3 { margin: 0 0 6px; font-size: 0.92rem; }
+  .col-card p { font-size: 0.83rem; margin: 0; line-height: 1.6; }
+
+  .tone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+  .tone-card { border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; background: var(--surface); }
+  .tone-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; color: var(--ink); margin-bottom: 4px; }
+  .tone-desc { font-size: 0.78rem; color: var(--dim); line-height: 1.5; margin: 0; }
+  .tone-scale { display: flex; justify-content: space-between; margin-top: 8px; font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--accent); }
+
+  .tag-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0; }
+  .tag-card { border: 1px solid var(--rule); border-radius: 8px; padding: 16px 14px; background: var(--surface); text-align: center; }
+  .tag-emoji { font-size: 1.4rem; display: block; margin-bottom: 8px; }
+  .tag-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; color: var(--ink); margin-bottom: 4px; }
+  .tag-desc { font-size: 0.72rem; color: var(--dim); line-height: 1.4; }
+  .tag-new { display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.1em; padding: 1px 6px; border-radius: 3px; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; margin-top: 6px; }
+
+  .reaction-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+  .reaction-card { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+  .reaction-emoji { font-size: 1.3rem; flex-shrink: 0; }
+  .reaction-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; color: var(--ink); }
+  .reaction-desc { font-size: 0.78rem; color: var(--dim); margin-top: 2px; }
+
+  .screen-box { background: var(--ink); border-radius: 12px; padding: 28px 32px; margin: 20px 0; color: rgba(255,255,255,0.85); font-family: 'DM Mono', monospace; font-size: 0.78rem; line-height: 1.8; }
+  .screen-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: #60a5fa; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .screen-line { margin-bottom: 4px; }
+  .screen-line .key { color: #94a3b8; }
+  .screen-line .val { color: #e2e8f0; }
+  .screen-line .comment { color: #475569; font-style: italic; }
+
+  hr.divider { border: none; border-top: 1px solid var(--rule); margin: 64px 0; }
+
+  .changelog { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 18px 22px; margin-bottom: 40px; }
+  .changelog-title { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; color: #166534; margin-bottom: 8px; }
+  .changelog-item { font-size: 0.85rem; color: #14532d; line-height: 1.7; }
+
+  .doc-footer { border-top: 1px solid var(--rule); padding-top: 24px; margin-top: 64px; display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 0.63rem; color: var(--dim); letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-logo"><div class="logo-dot"></div>Advena</div>
+  <div>
+    <div class="cover-title">
+      MVP Specification
+      <span class="sub">Feature map · Database schema · User flows · Screen inventory</span>
+    </div>
+  </div>
+  <div class="cover-meta">
+    <strong>Version</strong> &nbsp;1.1 — Updated<br>
+    <strong>Stack</strong> &nbsp;Next.js · Supabase · Vercel · OpenAI API<br>
+    <strong>Corridor</strong> &nbsp;English ↔ Hindi/Punjabi only<br>
+    <strong>Situation tags</strong> &nbsp;Workplace · Family · Friendships · Dating · Strangers<br>
+    <strong>Date</strong> &nbsp;March 2026
+  </div>
+</div>
+
+<div class="doc">
+
+  <!-- CHANGELOG -->
+  <div class="changelog">
+    <div class="changelog-title">Changelog · v1.0 → v1.1</div>
+    <div class="changelog-item">
+      ✦ <strong>Situation tags updated:</strong> Added <strong>Strangers</strong> as a fifth tag alongside Workplace, Family, Friendships, and Dating.<br>
+      ✦ <strong>Rationale:</strong> A significant proportion of immigrant cultural confusion happens in low-stakes stranger interactions — doctors, cashiers, neighbours, bureaucracy. This category had no home in the original 4-tag set.<br>
+      ✦ <strong>Schema impact:</strong> ENUM on posts.situation_tag updated to include 'Strangers'.
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <ul class="toc-list">
+      <li class="toc-item"><span class="toc-num">01</span>MVP Boundaries</li>
+      <li class="toc-item"><span class="toc-num">02</span>Feature Map</li>
+      <li class="toc-item"><span class="toc-num">03</span>The Post Object</li>
+      <li class="toc-item"><span class="toc-num">04</span>Situation Tags</li>
+      <li class="toc-item"><span class="toc-num">05</span>Tone Anchor System</li>
+      <li class="toc-item"><span class="toc-num">06</span>Reactions</li>
+      <li class="toc-item"><span class="toc-num">07</span>User Profile</li>
+      <li class="toc-item"><span class="toc-num">08</span>Database Schema</li>
+      <li class="toc-item"><span class="toc-num">09</span>User Flows</li>
+      <li class="toc-item"><span class="toc-num">10</span>Screen Inventory</li>
+      <li class="toc-item"><span class="toc-num">11</span>API Routes</li>
+    </ul>
+  </div>
+
+  <!-- 01 MVP BOUNDARIES -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <h2>MVP Boundaries</h2>
+    </div>
+
+    <p>Every decision below is driven by one question: does this feature enable the core interaction — someone shares a real cross-cultural moment, and a Tone Anchor helps them understand what happened beneath the words?</p>
+
+    <div class="callout blue">
+      <div class="callout-icon">🎯</div>
+      <div class="callout-body">
+        <div class="callout-title">The one interaction that defines success</div>
+        <p class="callout-text">Someone posts a real moment of cultural confusion. A native speaker annotates it with emotional context. The poster reads it and thinks "now I understand what actually happened." That loop is the entire MVP.</p>
+      </div>
+    </div>
+
+    <table class="feature-table">
+      <tr><th>Area</th><th>Decision</th><th>Status</th></tr>
+      <tr><td><strong>Languages</strong></td><td>English ↔ Hindi/Punjabi only</td><td><span class="badge badge-in">In MVP</span></td></tr>
+      <tr><td><strong>Platform</strong></td><td>Web only — responsive, no native app</td><td><span class="badge badge-in">In MVP</span></td></tr>
+      <tr><td><strong>Auth</strong></td><td>Email + password via Supabase Auth</td><td><span class="badge badge-in">In MVP</span></td></tr>
+      <tr><td><strong>Translation</strong></td><td>AI baseline via OpenAI API (semantic only)</td><td><span class="badge badge-in">In MVP</span></td></tr>
+      <tr><td><strong>Situation tags</strong></td><td>Workplace · Family · Friendships · Dating · Strangers</td><td><span class="badge badge-in">In MVP</span></td></tr>
+      <tr><td><strong>Feed</strong></td><td>Chronological, filterable by situation tag</td><td><span class="badge badge-in">In MVP</span></td></tr>
+      <tr><td><strong>Notifications</strong></td><td>Email only — when your post gets its first annotation</td><td><span class="badge badge-in">In MVP</span></td></tr>
+      <tr><td><strong>Direct messaging</strong></td><td>No — community feed only</td><td><span class="badge badge-out">Cut</span></td></tr>
+      <tr><td><strong>Mobile app</strong></td><td>No — responsive web only</td><td><span class="badge badge-out">Cut</span></td></tr>
+      <tr><td><strong>Graph visualisation</strong></td><td>No — not useful at small scale</td><td><span class="badge badge-out">Cut</span></td></tr>
+      <tr><td><strong>ML tone model</strong></td><td>Manual annotation first, model built from data later</td><td><span class="badge badge-later">Post-MVP</span></td></tr>
+      <tr><td><strong>Multiple corridors</strong></td><td>Hindi/Punjabi ↔ English only at launch</td><td><span class="badge badge-later">Post-MVP</span></td></tr>
+      <tr><td><strong>Monetisation</strong></td><td>None</td><td><span class="badge badge-out">Cut</span></td></tr>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 02 FEATURE MAP -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <h2>Feature Map</h2>
+    </div>
+
+    <table class="feature-table">
+      <tr><th>Feature</th><th>Description</th><th>Priority</th></tr>
+      <tr>
+        <td><strong>Create post</strong></td>
+        <td>User submits a cultural moment with original text, situation tag, their interpretation, and what actually happened</td>
+        <td><span class="badge badge-in">P0</span></td>
+      </tr>
+      <tr>
+        <td><strong>AI translation</strong></td>
+        <td>On post submit, OpenAI translates the original text asynchronously. Displayed as a baseline — the starting point, not the answer</td>
+        <td><span class="badge badge-in">P0</span></td>
+      </tr>
+      <tr>
+        <td><strong>Tone annotation</strong></td>
+        <td>Tone Anchors annotate emotional context across 6 dimensions: Warmth, Formality, Subtext, Urgency, Humor, Directness</td>
+        <td><span class="badge badge-in">P0</span></td>
+      </tr>
+      <tr>
+        <td><strong>Feed</strong></td>
+        <td>Chronological feed, filterable by 5 situation tags</td>
+        <td><span class="badge badge-in">P0</span></td>
+      </tr>
+      <tr>
+        <td><strong>Reactions</strong></td>
+        <td>"Felt this" and "Eye opener" — two meaningful reactions replacing generic likes</td>
+        <td><span class="badge badge-in">P0</span></td>
+      </tr>
+      <tr>
+        <td><strong>User profile</strong></td>
+        <td>Native language, country journey, Tone Anchor badge, post and annotation history</td>
+        <td><span class="badge badge-in">P0</span></td>
+      </tr>
+      <tr>
+        <td><strong>Onboarding</strong></td>
+        <td>Email signup → cultural identity → Tone Anchor declaration → first post prompt</td>
+        <td><span class="badge badge-in">P0</span></td>
+      </tr>
+      <tr>
+        <td><strong>Post detail page</strong></td>
+        <td>Full view of a single post with all annotations, AI translation, and reactions</td>
+        <td><span class="badge badge-in">P0</span></td>
+      </tr>
+      <tr>
+        <td><strong>Email notification</strong></td>
+        <td>Sent via Resend when a post receives its first annotation</td>
+        <td><span class="badge badge-in">P1</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 03 THE POST OBJECT -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <h2>The Post Object</h2>
+    </div>
+
+    <p>A post is a structured account of a real cross-cultural moment — not a status update. Every field earns its place.</p>
+
+    <div class="two-col">
+      <div class="col-card">
+        <div class="col-card-label">User fills in</div>
+        <table class="feature-table" style="margin:8px 0 0;">
+          <tr><th>Field</th><th>Description</th></tr>
+          <tr><td><strong>original_text</strong></td><td>The actual message or phrase said or received</td></tr>
+          <tr><td><strong>original_language</strong></td><td>Hindi / Punjabi / English</td></tr>
+          <tr><td><strong>situation_tag</strong></td><td>Workplace / Family / Friendships / Dating / Strangers</td></tr>
+          <tr><td><strong>my_interpretation</strong></td><td>What they thought it meant at the time</td></tr>
+          <tr><td><strong>what_happened</strong></td><td>How it actually landed or the outcome</td></tr>
+        </table>
+      </div>
+      <div class="col-card">
+        <div class="col-card-label">System generates</div>
+        <table class="feature-table" style="margin:8px 0 0;">
+          <tr><th>Field</th><th>Description</th></tr>
+          <tr><td><strong>ai_translation</strong></td><td>OpenAI semantic translation of original_text</td></tr>
+          <tr><td><strong>target_language</strong></td><td>Auto-set: opposite of original_language</td></tr>
+          <tr><td><strong>created_at</strong></td><td>Timestamp</td></tr>
+          <tr><td><strong>reaction_counts</strong></td><td>Aggregated felt_this / eye_opener counts</td></tr>
+          <tr><td><strong>annotation_count</strong></td><td>Number of Tone Anchor annotations</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <div class="callout-icon">✏️</div>
+      <div class="callout-body">
+        <div class="callout-title">UI copy note</div>
+        <p class="callout-text">The post form should feel like telling a story to a friend, not filling a form. Field labels should be warm prompts: "What was said or written?" not "original_text". "What did you think it meant?" not "interpretation". The field names above are database keys — UI copy should always be conversational.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 04 SITUATION TAGS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <h2>Situation Tags</h2>
+    </div>
+
+    <p>Five tags mapping to the real contexts where cultural mistranslation hurts most. These drive feed filtering and will eventually power the emotional tone model's context-awareness — the same phrase means something very different in a workplace vs a romantic context.</p>
+
+    <div class="tag-grid">
+      <div class="tag-card">
+        <span class="tag-emoji">💼</span>
+        <div class="tag-name">Workplace</div>
+        <div class="tag-desc">Manager feedback, colleague dynamics, meeting tone, email register</div>
+      </div>
+      <div class="tag-card">
+        <span class="tag-emoji">🏠</span>
+        <div class="tag-name">Family</div>
+        <div class="tag-desc">Parent-child dynamics, obligation language, love expression, expectations</div>
+      </div>
+      <div class="tag-card">
+        <span class="tag-emoji">👥</span>
+        <div class="tag-name">Friendships</div>
+        <div class="tag-desc">Humour registers, social invitations, boundaries, casual misreads</div>
+      </div>
+      <div class="tag-card">
+        <span class="tag-emoji">💛</span>
+        <div class="tag-name">Dating</div>
+        <div class="tag-desc">Romantic signals, directness vs subtlety, mixed signals, consent language</div>
+      </div>
+      <div class="tag-card" style="border-color:#bbf7d0; background:#f0fdf4;">
+        <span class="tag-emoji">🚶</span>
+        <div class="tag-name">Strangers</div>
+        <div class="tag-desc">Doctors, cashiers, neighbours, bureaucracy — low-stakes but high-confusion</div>
+        <span class="tag-new">Added v1.1</span>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">Why Strangers matters for the Indian-Canadian corridor</div>
+        <p class="callout-text">Immigrants constantly misread stranger interactions as personal when they're cultural. The Canadian cashier who doesn't make eye contact. The doctor's receptionist who seems cold. The neighbour who doesn't say hello back. These moments create low-grade anxiety and second-guessing that compounds over time. This tag gives that experience a home.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 05 TONE ANCHOR SYSTEM -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <h2>Tone Anchor System</h2>
+    </div>
+
+    <p>The core mechanic that no other platform has. Tone Anchors annotate the emotional register of a post across 6 dimensions — adding the layer of meaning that AI translation systematically misses.</p>
+
+    <h3>Who is a Tone Anchor</h3>
+    <p>Any user who self-declares as a native speaker of Hindi or Punjabi during onboarding receives the Tone Anchor badge automatically. Frictionless by design. Akki manually reviews early Tone Anchors in the first month before automating trust.</p>
+
+    <h3>The 6 annotation dimensions</h3>
+    <div class="tone-grid">
+      <div class="tone-card">
+        <div class="tone-name">Warmth</div>
+        <p class="tone-desc">How affectionate or cold the tone actually is in cultural context</p>
+        <div class="tone-scale"><span>Cold</span><span>Warm</span></div>
+      </div>
+      <div class="tone-card">
+        <div class="tone-name">Formality</div>
+        <p class="tone-desc">How professional vs casual — registers differ wildly across cultures</p>
+        <div class="tone-scale"><span>Casual</span><span>Formal</span></div>
+      </div>
+      <div class="tone-card">
+        <div class="tone-name">Subtext</div>
+        <p class="tone-desc">What's implied but never said — the meaning beneath the meaning</p>
+        <div class="tone-scale"><span>Literal</span><span>Layered</span></div>
+      </div>
+      <div class="tone-card">
+        <div class="tone-name">Urgency</div>
+        <p class="tone-desc">How pressing or relaxed — expressed very differently across cultures</p>
+        <div class="tone-scale"><span>Relaxed</span><span>Urgent</span></div>
+      </div>
+      <div class="tone-card">
+        <div class="tone-name">Humor</div>
+        <p class="tone-desc">Sarcasm, irony, playfulness — the most catastrophically mistranslated dimension</p>
+        <div class="tone-scale"><span>Sincere</span><span>Playful</span></div>
+      </div>
+      <div class="tone-card">
+        <div class="tone-name">Directness</div>
+        <p class="tone-desc">How blunt vs indirect — Indian communication is often indirect where Canadian is direct</p>
+        <div class="tone-scale"><span>Indirect</span><span>Direct</span></div>
+      </div>
+    </div>
+
+    <h3>Annotation structure</h3>
+    <p>For each dimension: a 1–5 scale rating AND a mandatory short text explanation. The scale alone is meaningless without the cultural context note behind it.</p>
+
+    <div class="screen-box">
+      <div class="screen-title">Example annotation — Tone Anchor view</div>
+      <div class="screen-line"><span class="key">Post: </span><span class="val">"Theek hai" (in response to a dinner invitation)</span></div>
+      <div class="screen-line"><span class="comment">// AI translation: "Okay / Fine"</span></div>
+      <br>
+      <div class="screen-line"><span class="key">Warmth: </span><span class="val">2/5</span></div>
+      <div class="screen-line"><span class="val">"Theek hai as a response to an invitation reads as lukewarm or reluctant in Hindi — it's not a warm acceptance. A genuinely excited yes would be 'bilkul' or 'zaroor'."</span></div>
+      <br>
+      <div class="screen-line"><span class="key">Subtext: </span><span class="val">4/5</span></div>
+      <div class="screen-line"><span class="val">"In many Indian family contexts 'theek hai' to an invitation can mean 'I'll come but I'm not thrilled' — or even a soft no, especially from elders."</span></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 06 REACTIONS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <h2>Reactions</h2>
+    </div>
+
+    <p>Two reactions only — minimal and meaningful. Both generate a signal that feeds the emotional tone data model over time.</p>
+
+    <div class="reaction-grid">
+      <div class="reaction-card">
+        <div class="reaction-emoji">🫂</div>
+        <div>
+          <div class="reaction-name">Felt this</div>
+          <div class="reaction-desc">I've experienced this same cultural gap. Signals high relatability — valuable training label for the model.</div>
+        </div>
+      </div>
+      <div class="reaction-card">
+        <div class="reaction-emoji">💡</div>
+        <div>
+          <div class="reaction-name">Eye opener</div>
+          <div class="reaction-desc">I didn't know this cultural difference existed. Signals educational value — boosts feed priority.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <div class="callout-icon">📊</div>
+      <div class="callout-body">
+        <div class="callout-title">Why only two reactions</div>
+        <p class="callout-text">"Felt this" measures relatability depth. "Eye opener" measures educational value. Together they give a 2-axis quality signal on every post without overwhelming users. Both become training labels for the emotional tone model in Phase 2.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 07 USER PROFILE -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">07</div>
+      <h2>User Profile</h2>
+    </div>
+
+    <p>The profile signals cultural identity and community contribution — not follower counts or vanity metrics.</p>
+
+    <table class="feature-table">
+      <tr><th>Field</th><th>Description</th><th>Notes</th></tr>
+      <tr><td><strong>Display name</strong></td><td>First name or chosen name</td><td>No usernames — real names feel more human</td></tr>
+      <tr><td><strong>Native language(s)</strong></td><td>Languages they speak natively</td><td>Drives Tone Anchor eligibility</td></tr>
+      <tr><td><strong>Languages navigating</strong></td><td>Languages they're decoding culturally</td><td>Shows their current journey</td></tr>
+      <tr><td><strong>Country journey</strong></td><td>Country of origin → Country now</td><td>e.g. "India → Canada" — the immigrant arc in one line</td></tr>
+      <tr><td><strong>Tone Anchor badge</strong></td><td>Shown if self-declared native speaker</td><td>Simple visual trust signal</td></tr>
+      <tr><td><strong>Posts</strong></td><td>All posts this user has shared</td><td>Chronological</td></tr>
+      <tr><td><strong>Annotations</strong></td><td>All Tone Anchor annotations contributed</td><td>Only shown if is_tone_anchor = true</td></tr>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 08 DATABASE SCHEMA -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">08</div>
+      <h2>Database Schema</h2>
+    </div>
+
+    <p>Five tables. Supabase (Postgres) with Row Level Security enabled on all tables. UUIDs for all primary keys.</p>
+
+    <div class="schema-block">
+      <div class="schema-label">users <span class="schema-label-tag">Supabase Auth + custom table</span></div>
+      <table class="schema-table">
+        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+        <tr><td class="col-pk">id</td><td class="col-type">uuid</td><td class="col-notes">Primary key — matches Supabase auth.users.id</td></tr>
+        <tr><td class="col-name">display_name</td><td class="col-type">text</td><td class="col-notes">NOT NULL</td></tr>
+        <tr><td class="col-name">native_languages</td><td class="col-type">text[]</td><td class="col-notes">Array e.g. ['Hindi', 'Punjabi']</td></tr>
+        <tr><td class="col-name">learning_languages</td><td class="col-type">text[]</td><td class="col-notes">Languages they're culturally navigating</td></tr>
+        <tr><td class="col-name">country_origin</td><td class="col-type">text</td><td class="col-notes">e.g. 'India'</td></tr>
+        <tr><td class="col-name">country_now</td><td class="col-type">text</td><td class="col-notes">e.g. 'Canada'</td></tr>
+        <tr><td class="col-name">is_tone_anchor</td><td class="col-type">boolean</td><td class="col-notes">Default false — set true on onboarding self-declaration</td></tr>
+        <tr><td class="col-name">created_at</td><td class="col-type">timestamptz</td><td class="col-notes">DEFAULT now()</td></tr>
+      </table>
+    </div>
+
+    <div class="schema-block">
+      <div class="schema-label">posts <span class="schema-label-tag">Core content table</span></div>
+      <table class="schema-table">
+        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+        <tr><td class="col-pk">id</td><td class="col-type">uuid</td><td class="col-notes">Primary key</td></tr>
+        <tr><td class="col-name">user_id</td><td class="col-type">uuid</td><td class="col-notes">FK → users.id</td></tr>
+        <tr><td class="col-name">original_text</td><td class="col-type">text</td><td class="col-notes">NOT NULL</td></tr>
+        <tr><td class="col-name">original_language</td><td class="col-type">text</td><td class="col-notes">CHECK IN ('Hindi', 'Punjabi', 'English')</td></tr>
+        <tr><td class="col-name">situation_tag</td><td class="col-type">text</td><td class="col-notes">CHECK IN ('Workplace', 'Family', 'Friendships', 'Dating', 'Strangers')</td></tr>
+        <tr><td class="col-name">my_interpretation</td><td class="col-type">text</td><td class="col-notes">What they thought it meant</td></tr>
+        <tr><td class="col-name">what_happened</td><td class="col-type">text</td><td class="col-notes">How it landed or the outcome</td></tr>
+        <tr><td class="col-name">ai_translation</td><td class="col-type">text</td><td class="col-notes">Populated async after post creation — nullable until resolved</td></tr>
+        <tr><td class="col-name">target_language</td><td class="col-type">text</td><td class="col-notes">Auto-set: opposite of original_language</td></tr>
+        <tr><td class="col-name">created_at</td><td class="col-type">timestamptz</td><td class="col-notes">DEFAULT now()</td></tr>
+      </table>
+    </div>
+
+    <div class="schema-block">
+      <div class="schema-label">annotations <span class="schema-label-tag">Tone Anchor contributions</span></div>
+      <table class="schema-table">
+        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+        <tr><td class="col-pk">id</td><td class="col-type">uuid</td><td class="col-notes">Primary key</td></tr>
+        <tr><td class="col-name">post_id</td><td class="col-type">uuid</td><td class="col-notes">FK → posts.id</td></tr>
+        <tr><td class="col-name">user_id</td><td class="col-type">uuid</td><td class="col-notes">FK → users.id — must be is_tone_anchor = true</td></tr>
+        <tr><td class="col-name">dimension</td><td class="col-type">text</td><td class="col-notes">CHECK IN ('warmth', 'formality', 'subtext', 'urgency', 'humor', 'directness')</td></tr>
+        <tr><td class="col-name">score</td><td class="col-type">integer</td><td class="col-notes">1–5 scale — NOT NULL</td></tr>
+        <tr><td class="col-name">explanation</td><td class="col-type">text</td><td class="col-notes">Mandatory cultural context note — NOT NULL</td></tr>
+        <tr><td class="col-name">created_at</td><td class="col-type">timestamptz</td><td class="col-notes">DEFAULT now()</td></tr>
+      </table>
+    </div>
+
+    <div class="schema-block">
+      <div class="schema-label">reactions <span class="schema-label-tag">Post reactions</span></div>
+      <table class="schema-table">
+        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+        <tr><td class="col-pk">id</td><td class="col-type">uuid</td><td class="col-notes">Primary key</td></tr>
+        <tr><td class="col-name">post_id</td><td class="col-type">uuid</td><td class="col-notes">FK → posts.id</td></tr>
+        <tr><td class="col-name">user_id</td><td class="col-type">uuid</td><td class="col-notes">FK → users.id</td></tr>
+        <tr><td class="col-name">reaction_type</td><td class="col-type">text</td><td class="col-notes">CHECK IN ('felt_this', 'eye_opener')</td></tr>
+        <tr><td class="col-name">created_at</td><td class="col-type">timestamptz</td><td class="col-notes">DEFAULT now()</td></tr>
+      </table>
+      <p style="font-size:0.78rem; color:var(--dim); margin-top:8px; font-family:'DM Mono',monospace;">UNIQUE (post_id, user_id, reaction_type) — one of each reaction type per user per post</p>
+    </div>
+
+    <div class="schema-block">
+      <div class="schema-label">notifications <span class="schema-label-tag">Email trigger log</span></div>
+      <table class="schema-table">
+        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+        <tr><td class="col-pk">id</td><td class="col-type">uuid</td><td class="col-notes">Primary key</td></tr>
+        <tr><td class="col-name">user_id</td><td class="col-type">uuid</td><td class="col-notes">Recipient — FK → users.id</td></tr>
+        <tr><td class="col-name">type</td><td class="col-type">text</td><td class="col-notes">CHECK IN ('first_annotation', 'reaction')</td></tr>
+        <tr><td class="col-name">post_id</td><td class="col-type">uuid</td><td class="col-notes">FK → posts.id</td></tr>
+        <tr><td class="col-name">sent_at</td><td class="col-type">timestamptz</td><td class="col-notes">Null until email sent</td></tr>
+        <tr><td class="col-name">created_at</td><td class="col-type">timestamptz</td><td class="col-notes">DEFAULT now()</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 09 USER FLOWS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">09</div>
+      <h2>User Flows</h2>
+    </div>
+
+    <h3>Flow A — New user onboarding</h3>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-dot" style="color:#1a56db;">1</div>
+        <div class="flow-body">
+          <div class="flow-screen">Screen · /signup</div>
+          <div class="flow-title">Email signup</div>
+          <p class="flow-desc">Name, email, password. No OAuth complexity at MVP.</p>
+          <div class="flow-fields"><span class="flow-field">display_name</span><span class="flow-field">email</span><span class="flow-field">password</span></div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot" style="color:#7c3aed;">2</div>
+        <div class="flow-body">
+          <div class="flow-screen">Screen · /onboarding/language</div>
+          <div class="flow-title">Cultural identity</div>
+          <p class="flow-desc">Native language(s), languages navigating, country origin → country now. The heart of the profile — collected on day one.</p>
+          <div class="flow-fields"><span class="flow-field">native_languages</span><span class="flow-field">learning_languages</span><span class="flow-field">country_origin</span><span class="flow-field">country_now</span></div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot" style="color:#059669;">3</div>
+        <div class="flow-body">
+          <div class="flow-screen">Screen · /onboarding/tone-anchor</div>
+          <div class="flow-title">Tone Anchor declaration</div>
+          <p class="flow-desc">If native_languages includes Hindi or Punjabi: "Would you like to be a Tone Anchor? As a native speaker, you can help others understand what your language really feels like." Yes sets is_tone_anchor = true.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot" style="color:#d97706;">4</div>
+        <div class="flow-body">
+          <div class="flow-screen">Screen · /onboarding/first-post</div>
+          <div class="flow-title">First post prompt</div>
+          <p class="flow-desc">"Welcome to Advena. Think of a moment where something got lost between your two worlds. Share it — someone here will help you understand it." CTA: create first post or explore the feed.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Flow B — Creating a post</h3>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-dot" style="color:#1a56db;">1</div>
+        <div class="flow-body">
+          <div class="flow-screen">Screen · /post/new</div>
+          <div class="flow-title">The moment</div>
+          <p class="flow-desc">"What was said or written?" — original_text textarea. Language selector. Situation tag selector (Workplace / Family / Friendships / Dating / Strangers).</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot" style="color:#7c3aed;">2</div>
+        <div class="flow-body">
+          <div class="flow-screen">Screen · /post/new (continued)</div>
+          <div class="flow-title">The story</div>
+          <p class="flow-desc">"What did you think it meant?" and "What actually happened?" — two textarea fields. These make the post a narrative, not just a snippet.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot" style="color:#059669;">3</div>
+        <div class="flow-body">
+          <div class="flow-screen">System · /api/translate</div>
+          <div class="flow-title">AI translation fires async</div>
+          <p class="flow-desc">Post saved immediately and shown in feed. OpenAI call fires async, updates the record when complete. User sees "Translation loading..." until resolved.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot" style="color:#d97706;">4</div>
+        <div class="flow-body">
+          <div class="flow-screen">Screen · /post/[id]</div>
+          <div class="flow-title">Post live in feed</div>
+          <p class="flow-desc">Post appears in feed with AI translation, open for reactions and Tone Anchor annotations.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Flow C — Tone Anchor annotating</h3>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-dot" style="color:#1a56db;">1</div>
+        <div class="flow-body">
+          <div class="flow-screen">Screen · Feed or /post/[id]</div>
+          <div class="flow-title">Tone Anchor sees the post</div>
+          <p class="flow-desc">Users with is_tone_anchor = true see an "Add tone context" button. Regular users do not see this button.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot" style="color:#7c3aed;">2</div>
+        <div class="flow-body">
+          <div class="flow-screen">Screen · /post/[id]/annotate</div>
+          <div class="flow-title">Select and annotate dimensions</div>
+          <p class="flow-desc">Tone Anchor picks which dimensions to annotate (all 6 optional, minimum 1). For each: 1–5 slider + mandatory text explanation.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot" style="color:#059669;">3</div>
+        <div class="flow-body">
+          <div class="flow-screen">System · /api/notify</div>
+          <div class="flow-title">Post author notified</div>
+          <p class="flow-desc">If first annotation on this post, Resend fires an email to the author: "Someone just decoded your moment on Advena — come see what they found."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 10 SCREEN INVENTORY -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2>Screen Inventory</h2>
+    </div>
+
+    <p>12 screens total. Build in this exact order — each screen unblocks the next.</p>
+
+    <table class="feature-table">
+      <tr><th>#</th><th>Route</th><th>Screen</th><th>Build week</th></tr>
+      <tr><td>1</td><td>/</td><td>Landing page — logged out state</td><td><span class="badge badge-in">Week 3</span></td></tr>
+      <tr><td>2</td><td>/signup</td><td>Email signup</td><td><span class="badge badge-in">Week 3</span></td></tr>
+      <tr><td>3</td><td>/login</td><td>Email login</td><td><span class="badge badge-in">Week 3</span></td></tr>
+      <tr><td>4</td><td>/onboarding/language</td><td>Cultural identity setup</td><td><span class="badge badge-in">Week 4</span></td></tr>
+      <tr><td>5</td><td>/onboarding/tone-anchor</td><td>Tone Anchor declaration</td><td><span class="badge badge-in">Week 4</span></td></tr>
+      <tr><td>6</td><td>/onboarding/first-post</td><td>First post prompt / feed CTA</td><td><span class="badge badge-in">Week 4</span></td></tr>
+      <tr><td>7</td><td>/feed</td><td>Main feed — filterable by situation tag</td><td><span class="badge badge-in">Week 5</span></td></tr>
+      <tr><td>8</td><td>/post/new</td><td>Create post form</td><td><span class="badge badge-in">Week 5</span></td></tr>
+      <tr><td>9</td><td>/post/[id]</td><td>Post detail — full view with annotations</td><td><span class="badge badge-in">Week 6</span></td></tr>
+      <tr><td>10</td><td>/post/[id]/annotate</td><td>Tone Anchor annotation form</td><td><span class="badge badge-in">Week 7</span></td></tr>
+      <tr><td>11</td><td>/profile/[id]</td><td>User profile — posts and annotations</td><td><span class="badge badge-in">Week 7</span></td></tr>
+      <tr><td>12</td><td>/profile/edit</td><td>Edit own profile</td><td><span class="badge badge-in">Week 8</span></td></tr>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 11 API ROUTES -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <h2>API Routes</h2>
+    </div>
+
+    <p>Two API routes only. All CRUD operations go direct through the Supabase JS client — no custom routes needed for those.</p>
+
+    <table class="feature-table">
+      <tr><th>Route</th><th>Method</th><th>Purpose</th></tr>
+      <tr>
+        <td><code>/api/translate</code></td>
+        <td>POST</td>
+        <td>Receives post_id, calls OpenAI, updates posts.ai_translation. Called async after post creation.</td>
+      </tr>
+      <tr>
+        <td><code>/api/notify</code></td>
+        <td>POST</td>
+        <td>Receives post_id + trigger type, sends email via Resend, logs to notifications table.</td>
+      </tr>
+    </table>
+
+    <div class="callout blue">
+      <div class="callout-icon">⚡</div>
+      <div class="callout-body">
+        <div class="callout-title">Everything else goes direct to Supabase</div>
+        <p class="callout-text">All CRUD — creating posts, saving annotations, toggling reactions, fetching feeds — goes directly through the Supabase JS client with Row Level Security. No custom API routes needed. This is what makes the stack fast to build solo.</p>
+      </div>
+    </div>
+
+    <div class="screen-box">
+      <div class="screen-title">Translation API route — /api/translate.js</div>
+      <div class="screen-line"><span class="comment">// POST body: { post_id, original_text, original_language }</span></div>
+      <div class="screen-line"><span class="key">1. </span><span class="val">Receive post_id and original_text</span></div>
+      <div class="screen-line"><span class="key">2. </span><span class="val">Determine target_language (opposite of original)</span></div>
+      <div class="screen-line"><span class="key">3. </span><span class="val">Call OpenAI: "Translate from [lang] to [lang]. Return only the translation."</span></div>
+      <div class="screen-line"><span class="key">4. </span><span class="val">UPDATE posts SET ai_translation = result WHERE id = post_id</span></div>
+      <div class="screen-line"><span class="key">5. </span><span class="val">Return { success: true }</span></div>
+      <div class="screen-line"><span class="comment">// On error: set ai_translation = null, UI shows "Translation unavailable"</span></div>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <div>Advena · MVP Specification · v1.1</div>
+    <div>Next: Project setup · Supabase schema · First screen</div>
+  </div>
+
+</div>
+</body>
+</html>
